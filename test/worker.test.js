@@ -37,7 +37,7 @@ const PAGE_HASHES = new Map([
   ['/', '066013fc9c34a55b10228ad6868ddf397418e8acad4245f1d8ee11bdad0ee785'],
   ['/login', '3cafba3453a201269063aaea12c5af15e6b193dab7957b2aa43e6e1309f4f676'],
   ['/onboarding', '202ee18456fce810dee0ce4f676ee241eb53c066cce97e6b319958f1ea668cf4'],
-  ['/dashboard', 'b3de3a7d0e8002374bc629f1eb6d574de669bd1c3da294572c0605329ddcd888'],
+  ['/dashboard', 'eee5023a401fefedaada8ec9d8c196a8c69fb4c70d772be0f1e82e7e4e77df8a'],
 ]);
 
 test('returning Google users are updated by scalar user id', async () => {
