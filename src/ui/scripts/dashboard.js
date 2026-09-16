@@ -228,7 +228,7 @@ export const dashboardScript = `
       row('DigiD to file anything yourself', hasDigid, hasDigid ? 'Done' : 'Needed to apply online');
       row('18 or older', isAdult, isAdult ? 'Yes' : 'Allowances start at 18');
       if (!isEU) row('Valid residence permit', false, 'Required for toeslagen — check yours');
-      row('Self-contained rented home', hasHousing, hasHousing ? 'You reported a contract' : 'Huurtoeslag needs a contract');
+      row('Self-contained rented home', hasHousing, hasHousing ? 'You reported a contract' : 'Shared kitchen or bathroom usually fails');
       row('Dutch health insurance', isWorking, isWorking ? 'You reported paid work' : 'Zorgtoeslag is impossible without it');
       row('Wage tax withheld from a job', isWorking, isWorking ? 'You reported paid work' : 'No job, nothing to reclaim');
     }
@@ -256,7 +256,7 @@ export const dashboardScript = `
         isHouseReady ? 'tag-mint' : 'tag-amber',
         '🏠 Huurtoeslag (rent allowance)',
         isHouseReady ? 'You have a contract – check your eligibility' : 'A rental contract comes first',
-        'It normally requires self-contained housing with its own entrance, kitchen and toilet, plus age, rent and income conditions. The Belastingdienst decides.',
+        'It normally requires self-contained housing: your own front door that locks, your own kitchen and your own toilet, and since 1 March 2024 your own shower or bath as well. A room in which you share the kitchen or the bathroom usually does not qualify, and neither does a short-stay building that has no residential designation, even when your studio has its own kitchen and bathroom — the landlord states this in the house conditions, so check before you count on it. Age, rent and income conditions apply too, and the Belastingdienst decides.',
         'https://www.belastingdienst.nl/wps/wcm/connect/nl/huurtoeslag/content/hoe-moet-ik-huurtoeslag-aanvragen'
       ));
 
