@@ -4,6 +4,7 @@ import { createSession, getSession, revokeSession } from './auth/session.js';
 import { emailLoginConfigured, sendMagicLink } from './email/brevo.js';
 import { getUserState, patchUserState, validateOnboardingState } from './repositories/state.js';
 import { markOnboardingComplete, upsertUser } from './repositories/users.js';
+import { getPublishedRules } from './repositories/rules.js';
 import {
   assertSameOrigin,
   clearSessionCookie,
@@ -142,21 +143,7 @@ async function apiRoute(request, env, session) {
     return json({ ok: true, next: '/dashboard', completedAt });
   }
   if (pathname === '/api/rules' && request.method === 'GET') {
-    const date = new Date().toISOString().slice(0, 10);
-    const { results } = await env.DB.prepare(
-      `SELECT rule_key, version, value_json, source_url, valid_from, valid_until, last_reviewed
-         FROM regulatory_rules
-        WHERE published = 1 AND locale = ?1 AND valid_from <= ?2
-          AND (valid_until IS NULL OR valid_until >= ?2)
-        ORDER BY rule_key, version DESC`,
-    ).bind('tr-NL', date).all();
-    const rules = {};
-    for (const row of results) {
-      if (rules[row.rule_key]) continue;
-      rules[row.rule_key] = { ...row, value: JSON.parse(row.value_json) };
-      delete rules[row.rule_key].value_json;
-    }
-    return json({ rules });
+    return json({ rules: await getPublishedRules(env) });
   }
   throw new HttpError(404, 'Not found');
 }
