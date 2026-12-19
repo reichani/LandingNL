@@ -1,0 +1,30 @@
+# Kefil advisory governance: no merge, approval, deployment, or required gate.
+name: Kefil
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: kefil-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  rate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Assess agent PR
+        uses: reichani/kefil@b885b5993c3446452efb48b0cc5aeb8f75addc45
+        with:
+          languages: tr,en
+          fail-on: never
+          osv: "false"
+          days: "90"
+          hold-back: "7"
+          # Fork PRs have read-only tokens; their assessment remains in the Actions summary.
+          post-comment: ${{ github.event.pull_request.head.repo.full_name == github.repository && 'true' || 'false' }}

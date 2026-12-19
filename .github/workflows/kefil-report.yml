@@ -1,0 +1,42 @@
+# Reports remain in this repository; no target code is checked out or executed.
+name: Kefil report
+
+on:
+  schedule:
+    - cron: "50 5 * * 1" # Monday, 08:50 Istanbul
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/kefil-report.yml"
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+concurrency:
+  group: kefil-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: reichani/kefil
+          ref: b885b5993c3446452efb48b0cc5aeb8f75addc45
+          path: kefil
+          persist-credentials: false
+      - name: Write weekly report to one issue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: python3 kefil/src/kefil_cli.py report --repo "$REPO" --lang tr,en --days 90 --hold-back 7 --post
+      - name: Scan agent evidence and propose mapping
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: python3 kefil/src/kefil_cli.py scan --repos "$REPO" --lang tr,en --days 90 --hold-back 7
