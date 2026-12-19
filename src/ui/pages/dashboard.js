@@ -1,6 +1,6 @@
 import { dashboardScript } from '../scripts/dashboard.js';
 
-export function renderDashboardPage(releaseLabel = 'v1.0.6', buildMeta = '') {
+export function renderDashboardPage(releaseLabel = 'v1.0.6', buildMeta = '', workTrackerEnabled = false) {
   return `<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -247,7 +247,7 @@ export function renderDashboardPage(releaseLabel = 'v1.0.6', buildMeta = '') {
         </div>
 
         <div class="card col-3" style="border-left: 4px solid var(--mint);">
-          <div class="card-title">🏥 Work status &amp; health insurance</div>
+          <div class="card-title">🏥 Work status &amp; health insurance</div>${workTrackerEnabled ? '\n          <p><a href="/work" class="btn-act">My applications &amp; paid-hours log</a></p>' : ''}
           <p style="font-size:0.82rem; color:var(--muted); margin-bottom:16px;">Starting paid work or a paid internship can change your health insurance obligation. Choose your situation:</p>
 
           <div style="display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap;">
