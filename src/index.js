@@ -1,4 +1,5 @@
 import legacyUi from './legacy-ui.js';
+import { workApi, workTrackerEnabled } from './routes/work.js';
 import { verifyGoogleCredential } from './auth/google.js';
 import { createSession, getSession, revokeSession } from './auth/session.js';
 import { emailLoginConfigured, sendMagicLink } from './email/brevo.js';
@@ -126,6 +127,7 @@ async function apiRoute(request, env, session) {
     return json({ ok: true }, 200, { 'Set-Cookie': clearSessionCookie() });
   }
   if (!session) throw new HttpError(401, 'Authentication required');
+  if (pathname === '/api/work' || pathname.startsWith('/api/work/')) return workApi(request, env, session);
   if (pathname === '/api/session' && request.method === 'GET') return json({ user: session });
   if (pathname === '/api/state' && request.method === 'GET') return json({ state: await getUserState(env, session.userId) });
   if (pathname === '/api/state' && request.method === 'PATCH') {
@@ -167,6 +169,7 @@ Allow: /login
 Allow: /privacy
 Disallow: /dashboard
 Disallow: /onboarding
+Disallow: /work
 Disallow: /api/
 `;
 
@@ -202,6 +205,11 @@ async function handle(request, env) {
 
 async function route(request, env, url, session) {
   if (url.pathname.startsWith('/api/')) return apiRoute(request, env, session);
+  if (url.pathname === '/work') {
+    if (!workTrackerEnabled(env)) throw new HttpError(404, 'Not found');
+    if (!session) return redirect(request, '/login');
+    if (!session.onboardingCompletedAt) return redirect(request, '/onboarding');
+  }
   if (url.pathname === '/' && session) return redirect(request, nextRouteFor(session));
   if ((url.pathname === '/dashboard' || url.pathname === '/onboarding') && !session) {
     return redirect(request, '/login');

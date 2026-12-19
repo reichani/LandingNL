@@ -1,4 +1,6 @@
 import { renderDashboardPage } from './ui/pages/dashboard.js';
+import { renderWorkPage } from './ui/pages/work.js';
+import { workTrackerEnabled } from './routes/work.js';
 import { renderLoginPage } from './ui/pages/login.js';
 import { renderOnboardingPage } from './ui/pages/onboarding.js';
 import { renderWelcomePage } from './ui/pages/welcome.js';
@@ -48,7 +50,11 @@ export default {
     }
 
     if (url.pathname === '/dashboard') {
-      return html(renderDashboardPage(releaseLabel, meta({ path: '/dashboard', title: 'LandingNL — My journey', noindex: true })));
+      return html(renderDashboardPage(releaseLabel, meta({ path: '/dashboard', title: 'LandingNL — My journey', noindex: true }), workTrackerEnabled(env)));
+    }
+
+    if (url.pathname === '/work' && workTrackerEnabled(env)) {
+      return html(renderWorkPage(meta({ path: '/work', title: 'LandingNL — My work records', noindex: true })));
     }
 
     return new Response('Not Found', { status: 404 });
